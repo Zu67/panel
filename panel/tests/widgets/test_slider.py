@@ -28,6 +28,34 @@ def test_widget_step_must_be_positive(widget, step):
         widget(step=step)
 
 
+@pytest.mark.parametrize('widget', [RangeSlider, IntRangeSlider, EditableRangeSlider])
+def test_range_slider_rejects_reversed_value(widget):
+    with pytest.raises(ValueError, match='before start'):
+        widget(start=0, end=10, value=(8, 2))
+
+    slider = widget(start=0, end=10, value=(2, 8))
+    with pytest.raises(ValueError, match='before start'):
+        slider.value = (8, 2)
+    assert slider.value == (2, 8)
+
+
+@pytest.mark.parametrize('widget', [RangeSlider, IntRangeSlider, EditableRangeSlider])
+def test_range_slider_accepts_equal_endpoints(widget):
+    slider = widget(start=0, end=10, value=(2, 2))
+    assert slider.value == (2, 2)
+    slider.value = (5, 5)
+    assert slider.value == (5, 5)
+
+
+@pytest.mark.parametrize('widget', [RangeSlider, IntRangeSlider, EditableRangeSlider])
+def test_range_slider_accepts_out_of_range_value(widget):
+    # DateRangeSlider also accepts values outside start/end.
+    slider = widget(start=0, end=10, value=(-5, 50))
+    assert slider.value == (-5, 50)
+    slider.value = (-1, 11)
+    assert slider.value == (-1, 11)
+
+
 def test_float_slider_from_list():
     slider = FloatSlider.from_values([1.1, 2.2])
 

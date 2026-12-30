@@ -626,6 +626,21 @@ class _RangeSliderBase(_SliderBase):
         return params
 
 
+class _OrderedRange(param.Range):
+    # param.Range only rejects reversed endpoints when step is set.
+
+    __slots__ = ()
+
+    def _validate_order(self, val, step, allow_None):
+        if val is None or val[0] is None or val[1] is None:
+            return
+        start, end = val
+        if not start <= end:
+            raise ValueError(
+                f"Range parameter {self.name!r} end {end} is before start {start}."
+            )
+
+
 class RangeSlider(_RangeSliderBase):
     """
     The RangeSlider widget allows selecting a floating-point range
@@ -640,11 +655,11 @@ class RangeSlider(_RangeSliderBase):
     ... )
     """
 
-    value = param.Range(default=(0, 1), allow_None=False, nested_refs=True, doc=
+    value = _OrderedRange(default=(0, 1), allow_None=False, nested_refs=True, doc=
         """The selected range as a tuple of values. Updated when a handle is
         dragged.""")
 
-    value_throttled = param.Range(default=None, constant=True, nested_refs=True, doc="""
+    value_throttled = _OrderedRange(default=None, constant=True, nested_refs=True, doc="""
         The selected range as a tuple of floating point values. Updated when a handle is
         released""")
 
@@ -1140,10 +1155,10 @@ class EditableRangeSlider(CompositeWidget, _SliderBase):
     ... )
     """
 
-    value = param.Range(default=(0, 1), allow_None=False, doc="""
+    value = _OrderedRange(default=(0, 1), allow_None=False, doc="""
         Current range value. Updated when a handle is dragged.""")
 
-    value_throttled = param.Range(default=None, constant=True, doc="""
+    value_throttled = _OrderedRange(default=None, constant=True, doc="""
         The value of the slider. Updated when the handle is released.""")
 
     start = param.Number(default=0., doc="Lower bound of the range.")
